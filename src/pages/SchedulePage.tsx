@@ -73,7 +73,7 @@ export const SchedulePage: React.FC<SchedulePageProps> = ({ onNavigate, onOpenTr
                   Book Free Trial Pass
                 </button>
                 <a
-                  href={`tel:${GYM_DETAILS.phone}`}
+                  href={`tel:${GYM_DETAILS.phoneRaw}`}
                   className="px-5 py-2.5 border border-white/20 text-white text-xs font-light uppercase tracking-wider hover:border-orange-500 transition-colors flex items-center gap-1.5"
                 >
                   <Phone className="w-3.5 h-3.5 text-orange-500" />

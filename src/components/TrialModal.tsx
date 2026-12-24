@@ -1,13 +1,15 @@
-import React, { useState } from 'react';
-import { X, Calendar, User, Phone, CheckCircle2, MessageSquare, Dumbbell, ShieldCheck } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { X, Calendar, User, Phone, CheckCircle2, MessageSquare, ShieldCheck, Loader2 } from 'lucide-react';
 import { GYM_DETAILS, PROGRAMS } from '../data/gymData';
-import { MembershipPlan } from '../types';
+import { MembershipPlan, PageId } from '../types';
+import { trackEvent } from '../utils/analytics';
 
 interface TrialModalProps {
   isOpen: boolean;
   onClose: () => void;
   selectedPlan?: MembershipPlan | null;
   defaultProgram?: string;
+  onNavigate?: (page: PageId) => void;
 }
 
 export const TrialModal: React.FC<TrialModalProps> = ({
@@ -15,41 +17,110 @@ export const TrialModal: React.FC<TrialModalProps> = ({
   onClose,
   selectedPlan,
   defaultProgram,
+  onNavigate,
 }) => {
+  const defaultProgramTitle = PROGRAMS[0]?.title || 'Heavy Strength & Hypertrophy';
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [selectedProgram, setSelectedProgram] = useState(defaultProgram || 'Heavy Strength & Hypertrophy');
+  const [selectedProgram, setSelectedProgram] = useState(defaultProgram || defaultProgramTitle);
   const [preferredSlot, setPreferredSlot] = useState('Morning (6:00 AM – 9:00 AM)');
   const [isAiims, setIsAiims] = useState(false);
+  const [honeypot, setHoneypot] = useState('');
+  const [formLoadedAt, setFormLoadedAt] = useState<number>(() => Date.now());
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formError, setFormError] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [passCode, setPassCode] = useState('');
 
+  useEffect(() => {
+    if (isOpen) {
+      setSelectedProgram(defaultProgram || defaultProgramTitle);
+      setFormError('');
+      setHoneypot('');
+      setFormLoadedAt(Date.now());
+    }
+  }, [isOpen, defaultProgram, defaultProgramTitle]);
+
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !phone.trim()) return;
+    if (isSubmitting) return;
 
-    // Generate random pass code
-    const randomNum = Math.floor(1000 + Math.random() * 9000);
-    const code = `SKYFIT-${randomNum}`;
-    setPassCode(code);
-    setSubmitted(true);
+    const cleanName = name.trim();
+    const cleanPhone = phone.trim();
+    if (!cleanName || cleanPhone.replace(/\D/g, '').length < 7) {
+      setFormError('Please enter your name and a valid mobile number (at least 7 digits).');
+      return;
+    }
+
+    setFormError('');
+    setIsSubmitting(true);
+    const programLabel = selectedPlan
+      ? `${selectedPlan.name} (${selectedPlan.price})`
+      : selectedProgram;
+
+    let shouldConfirm = true;
+    try {
+      const response = await fetch('/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: cleanName,
+          phone: cleanPhone,
+          program: programLabel,
+          preferredSlot,
+          notes: isAiims ? 'AIIMS Raipur doctor/student concession inquiry' : '',
+          website: honeypot,
+          formLoadedAt,
+        }),
+      });
+
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        if (response.status >= 400 && response.status < 500) {
+          setFormError(data.error || 'Please check your booking details and try again.');
+          shouldConfirm = false;
+          return;
+        }
+        throw new Error(data.error || `HTTP ${response.status}`);
+      }
+
+      const code = data?.booking?.id || `SKYFIT-${Math.floor(1000 + Math.random() * 9000)}`;
+      setPassCode(code);
+      trackEvent('trial_booking_submitted', { program: programLabel, aiims: isAiims });
+    } catch {
+      const randomNum = Math.floor(1000 + Math.random() * 9000);
+      setPassCode(`SKYFIT-${randomNum}`);
+    } finally {
+      setIsSubmitting(false);
+      if (shouldConfirm) {
+        setSubmitted(true);
+      }
+    }
   };
 
   const resetAndClose = () => {
     setSubmitted(false);
+    setFormError('');
     setName('');
     setPhone('');
     onClose();
   };
 
   const getWhatsAppBookingLink = () => {
+    const whatsappDigits = GYM_DETAILS.phoneRaw.replace(/\D/g, '');
+    const inquiryDetail = selectedPlan ? `Plan: ${selectedPlan.name} (${selectedPlan.price})` : `Program: ${selectedProgram}`;
     const text = encodeURIComponent(
-      `Hello Sky Fit Gym! I have booked a Free Trial Pass (Pass: ${passCode}).\n\nName: ${name}\nPhone: ${phone}\nProgram: ${selectedProgram}\nPreferred Time: ${preferredSlot}\nAIIMS Associated: ${isAiims ? 'Yes' : 'No'}\n\nPlease confirm my slot.`
+      `Hello Sky Fit Gym! I have booked a Free Trial Pass (Pass: ${passCode}).\n\nName: ${name}\nPhone: ${phone}\n${inquiryDetail}\nPreferred Time: ${preferredSlot}\nAIIMS Associated: ${isAiims ? 'Yes' : 'No'}\n\nPlease confirm my slot.`
     );
-    return `https://wa.me/919244671318?text=${text}`;
+    return `https://wa.me/${whatsappDigits}?text=${text}`;
   };
+
+  const programOptions = PROGRAMS.map((p) => p.title);
+  if (selectedProgram && !programOptions.includes(selectedProgram)) {
+    programOptions.unshift(selectedProgram);
+  }
 
   return (
     <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
@@ -136,11 +207,11 @@ export const TrialModal: React.FC<TrialModalProps> = ({
                     onChange={(e) => setSelectedProgram(e.target.value)}
                     className="w-full py-3 px-3 bg-black text-white text-xs border border-white/20 focus:outline-none focus:border-orange-500"
                   >
-                    <option value="Heavy Strength & Hypertrophy">Strength & Bodybuilding</option>
-                    <option value="CrossFit & Functional Training">CrossFit & Functional</option>
-                    <option value="Zumba & Aerobic Dance">Zumba & Dance Cardio</option>
-                    <option value="Cardiovascular Conditioning">Cardio & Fat Loss</option>
-                    <option value="1-on-1 Personal Coaching">Personal Training Trial</option>
+                    {programOptions.map((prog) => (
+                      <option key={prog} value={prog}>
+                        {prog}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
@@ -175,17 +246,69 @@ export const TrialModal: React.FC<TrialModalProps> = ({
                 </span>
               </label>
 
-              {/* Location reminder */}
-              <div className="text-[11px] text-gray-400 flex items-center gap-2">
-                <ShieldCheck className="w-3.5 h-3.5 text-orange-400 flex-shrink-0" />
-                <span>Zero obligations. Bring sports shoes & comfortable gym wear.</span>
+              {/* Honeypot spam trap (invisible to real users) */}
+              <div className="sr-only" aria-hidden="true">
+                <label htmlFor="trial-website-field">Website</label>
+                <input
+                  id="trial-website-field"
+                  type="text"
+                  name="website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={honeypot}
+                  onChange={(e) => setHoneypot(e.target.value)}
+                />
               </div>
+
+              {/* Location & privacy reminder */}
+              <div className="text-[11px] text-gray-400 flex items-start gap-2">
+                <ShieldCheck className="w-3.5 h-3.5 text-orange-400 flex-shrink-0 mt-0.5" />
+                <span>
+                  Zero obligations. Bring sports shoes &amp; gym wear. By submitting, you agree to our{' '}
+                  {onNavigate ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => onNavigate('privacy')}
+                        className="text-orange-400 hover:underline font-semibold cursor-pointer"
+                      >
+                        Privacy Policy
+                      </button>{' '}
+                      &amp;{' '}
+                      <button
+                        type="button"
+                        onClick={() => onNavigate('terms')}
+                        className="text-orange-400 hover:underline font-semibold cursor-pointer"
+                      >
+                        Terms
+                      </button>
+                      .
+                    </>
+                  ) : (
+                    'Privacy Policy & Terms.'
+                  )}
+                </span>
+              </div>
+
+              {formError && (
+                <div role="alert" className="p-3 bg-red-500/10 border border-red-500/40 text-red-400 text-xs font-sans">
+                  {formError}
+                </div>
+              )}
 
               <button
                 type="submit"
-                className="w-full py-3.5 bg-orange-500 hover:bg-orange-400 text-black font-black text-xs tracking-widest uppercase transition-all shadow-lg"
+                disabled={isSubmitting}
+                className="w-full py-3.5 bg-orange-500 hover:bg-orange-400 disabled:opacity-60 text-black font-black text-xs tracking-widest uppercase transition-all shadow-lg flex items-center justify-center gap-2 cursor-pointer"
               >
-                Confirm & Generate Free Pass
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Reserving Your Pass...</span>
+                  </>
+                ) : (
+                  <span>Confirm & Generate Free Pass</span>
+                )}
               </button>
             </form>
           ) : (

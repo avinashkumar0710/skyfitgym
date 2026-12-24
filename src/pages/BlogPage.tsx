@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { 
   Search, 
   Tag, 
@@ -27,15 +27,38 @@ import { GYM_DETAILS } from '../data/gymData';
 interface BlogPageProps {
   onNavigate?: (page: PageId) => void;
   onOpenTrial?: () => void;
+  initialArticleSlug?: string | null;
+  onArticleChange?: (slug: string | null) => void;
 }
 
-export const BlogPage: React.FC<BlogPageProps> = ({ onNavigate, onOpenTrial }) => {
+export const BlogPage: React.FC<BlogPageProps> = ({
+  onNavigate,
+  onOpenTrial,
+  initialArticleSlug,
+  onArticleChange,
+}) => {
   const [selectedCategory, setSelectedCategory] = useState<'all' | 'fitness-tips' | 'nutrition' | 'gym-updates'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
-  const [activeArticle, setActiveArticle] = useState<BlogPost | null>(null);
+  const [activeArticle, setActiveArticle] = useState<BlogPost | null>(() =>
+    initialArticleSlug ? BLOG_POSTS.find((p) => p.slug === initialArticleSlug) || null : null
+  );
   const [tipIndex, setTipIndex] = useState(0);
   const [copiedLink, setCopiedLink] = useState(false);
+
+  useEffect(() => {
+    if (initialArticleSlug) {
+      const matched = BLOG_POSTS.find((p) => p.slug === initialArticleSlug) || null;
+      setActiveArticle(matched);
+    } else {
+      setActiveArticle(null);
+    }
+  }, [initialArticleSlug]);
+
+  const handleSelectArticle = (post: BlogPost | null) => {
+    setActiveArticle(post);
+    onArticleChange?.(post ? post.slug : null);
+  };
 
   // Filter posts
   const filteredPosts = useMemo(() => {
@@ -74,12 +97,12 @@ export const BlogPage: React.FC<BlogPageProps> = ({ onNavigate, onOpenTrial }) =
   }, []);
 
   const handleShare = (post: BlogPost) => {
-    const shareUrl = `${window.location.origin}${window.location.pathname}#blog?article=${post.slug}`;
-    if (navigator.clipboard) {
+    const shareUrl = `${window.location.origin}/blog?article=${encodeURIComponent(post.slug)}`;
+    if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(shareUrl).then(() => {
         setCopiedLink(true);
         setTimeout(() => setCopiedLink(false), 2500);
-      });
+      }).catch(() => {});
     }
   };
 
@@ -257,7 +280,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({ onNavigate, onOpenTrial }) =
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               {/* Image side */}
               <div 
-                onClick={() => setActiveArticle(featuredPost)}
+                onClick={() => handleSelectArticle(featuredPost)}
                 className="lg:col-span-6 relative h-64 sm:h-80 overflow-hidden border border-white/15 cursor-pointer image-overlay"
               >
                 <img
@@ -287,7 +310,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({ onNavigate, onOpenTrial }) =
                 </div>
 
                 <h2 
-                  onClick={() => setActiveArticle(featuredPost)}
+                  onClick={() => handleSelectArticle(featuredPost)}
                   className="text-2xl sm:text-3xl font-black uppercase font-display tracking-tight text-white group-hover:text-orange-400 transition-colors cursor-pointer"
                 >
                   {featuredPost.title}
@@ -317,7 +340,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({ onNavigate, onOpenTrial }) =
 
                   <button
                     type="button"
-                    onClick={() => setActiveArticle(featuredPost)}
+                    onClick={() => handleSelectArticle(featuredPost)}
                     className="px-5 py-2.5 bg-white text-black hover:bg-orange-500 hover:text-white text-xs font-bold uppercase tracking-wider transition-colors flex items-center gap-2 cursor-pointer"
                   >
                     <span>Read Full Guide</span>
@@ -393,13 +416,16 @@ export const BlogPage: React.FC<BlogPageProps> = ({ onNavigate, onOpenTrial }) =
                   >
                     {/* Card Cover Image */}
                     <div 
-                      onClick={() => setActiveArticle(post)}
+                      onClick={() => handleSelectArticle(post)}
                       className="relative h-48 overflow-hidden cursor-pointer image-overlay"
                     >
                       <img
                         src={post.coverImage}
                         alt={post.title}
-                        referrerPolicy="no-referrer"
+                        width={800}
+                        height={600}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 filter brightness-95"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
@@ -428,7 +454,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({ onNavigate, onOpenTrial }) =
                     <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                       <div className="space-y-2">
                         <h4 
-                          onClick={() => setActiveArticle(post)}
+                          onClick={() => handleSelectArticle(post)}
                           className="text-base font-black uppercase font-display leading-snug text-white group-hover:text-orange-400 transition-colors cursor-pointer line-clamp-2"
                         >
                           {post.title}
@@ -460,7 +486,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({ onNavigate, onOpenTrial }) =
 
                         <button
                           type="button"
-                          onClick={() => setActiveArticle(post)}
+                          onClick={() => handleSelectArticle(post)}
                           className="text-orange-400 hover:text-orange-300 font-bold uppercase tracking-wider text-[11px] flex items-center gap-1 transition-colors cursor-pointer"
                         >
                           <span>Read</span>
@@ -533,7 +559,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({ onNavigate, onOpenTrial }) =
               {/* Close Button */}
               <button
                 type="button"
-                onClick={() => setActiveArticle(null)}
+                onClick={() => handleSelectArticle(null)}
                 aria-label="Close article"
                 className="absolute top-4 right-4 p-2 bg-black/80 hover:bg-orange-500 hover:text-black text-white border border-white/20 transition-colors cursor-pointer"
               >
@@ -641,7 +667,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({ onNavigate, onOpenTrial }) =
                   <button
                     type="button"
                     onClick={() => {
-                      setActiveArticle(null);
+                      handleSelectArticle(null);
                       onOpenTrial?.();
                     }}
                     className="px-6 py-2.5 bg-orange-500 hover:bg-orange-400 text-black font-black uppercase tracking-widest text-xs transition-colors cursor-pointer"
@@ -649,7 +675,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({ onNavigate, onOpenTrial }) =
                     Claim 1-Day Free Pass
                   </button>
                   <a
-                    href={`tel:${GYM_DETAILS.phone}`}
+                    href={`tel:${GYM_DETAILS.phoneRaw}`}
                     className="px-6 py-2.5 border border-white/20 hover:border-orange-500 hover:text-orange-400 text-white font-bold uppercase tracking-widest text-xs transition-colors"
                   >
                     Call {GYM_DETAILS.phone}
@@ -663,7 +689,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({ onNavigate, onOpenTrial }) =
             <div className="p-4 bg-black border-t border-white/10 flex items-center justify-end">
               <button
                 type="button"
-                onClick={() => setActiveArticle(null)}
+                onClick={() => handleSelectArticle(null)}
                 className="px-5 py-2 bg-white/10 hover:bg-white/20 text-white font-bold uppercase tracking-wider text-xs transition-colors cursor-pointer"
               >
                 Close Article

@@ -24,7 +24,6 @@ interface HomePageProps {
   onNavigate: (page: PageId) => void;
   isOpenNow: boolean;
   statusText: string;
-  onSelectPlan: (plan: MembershipPlan) => void;
   onSelectProgram: (programName: string) => void;
 }
 
@@ -33,7 +32,6 @@ export const HomePage: React.FC<HomePageProps> = ({
   onNavigate,
   isOpenNow,
   statusText,
-  onSelectPlan,
   onSelectProgram,
 }) => {
   return (
@@ -65,7 +63,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             
             {/* About Page Card */}
             <div 
@@ -373,9 +371,12 @@ export const HomePage: React.FC<HomePageProps> = ({
               className="group relative h-64 overflow-hidden border border-white/10 hover:border-orange-500/80 cursor-pointer bg-black"
             >
               <img
-                src="/images/gym/skyfit-google-map-main.jpg"
+                src="/images/gym/skyfit-google-map-main.webp"
                 alt="Sky Fit Gym Raipur Google Maps Official Photo"
-                referrerPolicy="no-referrer"
+                width={1156}
+                height={867}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 filter brightness-95"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
@@ -398,9 +399,12 @@ export const HomePage: React.FC<HomePageProps> = ({
               className="group relative h-64 overflow-hidden border border-white/10 hover:border-orange-500/80 cursor-pointer bg-black"
             >
               <img
-                src="/images/gym/skyfit-interior-wide.jpg"
+                src="/images/gym/skyfit-interior-wide.webp"
                 alt="Sky Fit Gym Raipur Panoramic Interior"
-                referrerPolicy="no-referrer"
+                width={1280}
+                height={698}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 filter brightness-95"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
@@ -423,9 +427,12 @@ export const HomePage: React.FC<HomePageProps> = ({
               className="group relative h-64 overflow-hidden border border-white/10 hover:border-orange-500/80 cursor-pointer bg-black"
             >
               <img
-                src="/images/gym/skyfit-strength-area.jpg"
+                src="/images/gym/skyfit-strength-area.webp"
                 alt="Sky Fit Gym Olympic Strength Area"
-                referrerPolicy="no-referrer"
+                width={853}
+                height={853}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 filter brightness-95"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
@@ -450,7 +457,10 @@ export const HomePage: React.FC<HomePageProps> = ({
               <img
                 src="/images/gym/skyfit-dumbbells-rack.webp"
                 alt="Sky Fit Gym Dumbbells Rack"
-                referrerPolicy="no-referrer"
+                width={800}
+                height={600}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 filter brightness-95"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
@@ -550,7 +560,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               Book Free Trial Now
             </button>
             <a
-              href={`tel:${GYM_DETAILS.phone}`}
+              href={`tel:${GYM_DETAILS.phoneRaw}`}
               className="px-7 py-4 border border-white/20 hover:border-orange-500 text-white font-light uppercase tracking-widest text-xs transition-colors flex items-center gap-2"
             >
               <Phone className="w-4 h-4 text-orange-500" />

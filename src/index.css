@@ -87,6 +87,44 @@
   animation: float-badge 3s ease-in-out infinite;
 }
 
+@keyframes skyfit-enter {
+  from {
+    opacity: var(--skyfit-enter-opacity, 1);
+    transform: translateY(var(--skyfit-enter-y, 0)) scale(var(--skyfit-enter-scale, 1));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-in {
+  animation-name: skyfit-enter;
+  animation-duration: 200ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-fill-mode: both;
+}
+
+.fade-in {
+  --skyfit-enter-opacity: 0;
+}
+
+.zoom-in-95 {
+  --skyfit-enter-scale: 0.95;
+}
+
+.slide-in-from-bottom-5 {
+  --skyfit-enter-y: 1.25rem;
+}
+
+.duration-150 {
+  animation-duration: 150ms;
+}
+
+.duration-200 {
+  animation-duration: 200ms;
+}
+
 /* ==========================================================================
    2-Way Theme Engine: Complete Light Mode Inversion & Text Readability System
    Dark mode: athletic obsidian/carbon with vivid orange accents.

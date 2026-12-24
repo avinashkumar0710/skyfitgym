@@ -480,7 +480,7 @@ export const FullScreenMapModal: React.FC<FullScreenMapModalProps> = ({
                 <div className="p-4 bg-[#0a0a0a] border-t border-white/10 space-y-2 flex-shrink-0">
                   <div className="grid grid-cols-2 gap-2">
                     <a
-                      href={`tel:${GYM_DETAILS.phone}`}
+                      href={`tel:${GYM_DETAILS.phoneRaw}`}
                       className="py-2.5 px-3 bg-[#181818] hover:bg-[#222222] border border-white/10 text-white text-[11px] font-bold uppercase tracking-wider rounded flex items-center justify-center gap-1.5 transition-colors"
                     >
                       <Phone className="w-3.5 h-3.5 text-orange-500" />

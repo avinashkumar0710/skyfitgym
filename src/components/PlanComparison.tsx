@@ -1,4 +1,4 @@
-import React, { useState, useId } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   ArrowLeftRight, 
   Check, 
@@ -36,6 +36,14 @@ export const PlanComparison: React.FC<PlanComparisonProps> = ({
 }) => {
   const [plan1Id, setPlan1Id] = useState<string>(initialPlan1Id);
   const [plan2Id, setPlan2Id] = useState<string>(initialPlan2Id);
+
+  useEffect(() => {
+    setPlan1Id(initialPlan1Id);
+  }, [initialPlan1Id]);
+
+  useEffect(() => {
+    setPlan2Id(initialPlan2Id);
+  }, [initialPlan2Id]);
 
   const planOptions = Object.values(PLAN_COMPARISON_DATA);
 

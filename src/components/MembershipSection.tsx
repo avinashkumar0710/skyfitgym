@@ -47,13 +47,14 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({ onSelectPl
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <a
-              href="#plan-comparison"
-              className="flex items-center gap-2 px-4 py-3 bg-white/5 hover:bg-orange-500 hover:text-black border border-white/15 hover:border-orange-500 text-xs font-bold uppercase tracking-widest whitespace-nowrap transition-colors"
+            <button
+              type="button"
+              onClick={() => document.getElementById('plan-comparison')?.scrollIntoView({ behavior: 'smooth' })}
+              className="flex items-center gap-2 px-4 py-3 bg-white/5 hover:bg-orange-500 hover:text-black border border-white/15 hover:border-orange-500 text-xs font-bold uppercase tracking-widest whitespace-nowrap transition-colors cursor-pointer"
             >
               <ArrowLeftRight className="w-3.5 h-3.5" />
               <span>Compare Plans</span>
-            </a>
+            </button>
 
             <a
               href={`https://wa.me/919244671318?text=Hello%20Sky%20Fit%20Gym%2C%20I%20am%20an%20AIIMS%20Raipur%20student%2Fdoctor%20inquiring%20about%20the%20membership%20discount.`}
@@ -146,13 +147,14 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({ onSelectPl
                     <span>Compare vs Other Plans</span>
                   </button>
                 ) : (
-                  <a
-                    href="#plan-comparison"
-                    className="w-full py-1.5 text-[11px] font-bold tracking-wider uppercase text-gray-400 hover:text-orange-400 flex items-center justify-center gap-1.5 transition-colors"
+                  <button
+                    type="button"
+                    onClick={() => document.getElementById('plan-comparison')?.scrollIntoView({ behavior: 'smooth' })}
+                    className="w-full py-1.5 text-[11px] font-bold tracking-wider uppercase text-gray-400 hover:text-orange-400 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <ArrowLeftRight className="w-3 h-3" />
                     <span>Compare in Matrix</span>
-                  </a>
+                  </button>
                 )}
               </div>
 

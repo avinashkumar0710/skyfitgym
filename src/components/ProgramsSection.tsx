@@ -83,6 +83,10 @@ export const ProgramsSection: React.FC<ProgramsSectionProps> = ({ onSelectProgra
                 <img
                   src={program.bgImage}
                   alt={program.title}
+                  width={800}
+                  height={600}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 filter brightness-90 grayscale-[20%]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />

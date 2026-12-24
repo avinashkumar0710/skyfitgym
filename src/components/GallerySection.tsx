@@ -8,7 +8,7 @@ export const GallerySection: React.FC = () => {
   const [activeModalIndex, setActiveModalIndex] = useState<number | null>(null);
 
   const categories = [
-    { id: 'all', label: 'All Photos (11)' },
+    { id: 'all', label: `All Photos (${GALLERY_ITEMS.length})` },
     { id: 'floor', label: '4th Floor Ambiance' },
     { id: 'equipment', label: 'Free Weights & Machines' },
     { id: 'training', label: 'Conditioning & Turf' },
@@ -96,7 +96,10 @@ export const GallerySection: React.FC = () => {
               <img
                 src={item.imageUrl}
                 alt={item.title}
-                referrerPolicy="no-referrer"
+                width={800}
+                height={600}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 filter brightness-95"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent opacity-85 group-hover:opacity-95 transition-opacity" />

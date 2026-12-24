@@ -29,7 +29,7 @@ const HERO_SLIDES: HeroSlide[] = [
     title: 'LIMITLESS STRENGTH',
     category: 'MAIN GYM FLOOR',
     motto: '4th Floor Gagan Regency • Tatibandh, Raipur',
-    image: '/images/gym/skyfit-google-map-main.jpg',
+    image: '/images/gym/skyfit-google-map-main.webp',
     tag: 'Official Google Maps View',
   },
   {
@@ -37,7 +37,7 @@ const HERO_SLIDES: HeroSlide[] = [
     title: 'HIGH-RISE IRON DECK',
     category: 'PANORAMIC FACILITY',
     motto: 'Floor-To-Ceiling Ventilation & 100% Air Conditioned',
-    image: '/images/gym/skyfit-interior-wide.jpg',
+    image: '/images/gym/skyfit-interior-wide.webp',
     tag: 'Sky High Perspective',
   },
   {
@@ -61,7 +61,7 @@ const HERO_SLIDES: HeroSlide[] = [
     title: 'OLYMPIC SQUAT & BENCH',
     category: 'HEAVY IRON AREA',
     motto: 'Power Cages, Barbells & High-Density Bumper Plates',
-    image: '/images/gym/skyfit-strength-area.jpg',
+    image: '/images/gym/skyfit-strength-area.webp',
     tag: 'Strength Zone',
   },
   {
@@ -131,23 +131,31 @@ export const Hero: React.FC<HeroProps> = ({ onOpenTrial }) => {
     };
   }, [handleNext]);
 
+  const nextSlideIndex = (currentSlideIndex + 1) % HERO_SLIDES.length;
+
   return (
-    <section className="relative min-h-[92vh] flex items-center justify-center pt-28 pb-20 overflow-hidden bg-[#0A0A0A] text-white">
+    <section className="relative min-h-[88vh] flex items-center justify-center pt-24 pb-24 sm:pb-28 overflow-hidden bg-[#0A0A0A] text-white">
       {/* Architectural Watermark Typography */}
       <div className="absolute top-[-5%] left-[-2%] text-[18rem] sm:text-[26rem] xl:text-[32rem] font-black text-white/[0.02] leading-none pointer-events-none select-none font-display z-[1]">
         SKY
       </div>
 
-      {/* Full-Bleed Crisp Auto-Changing Hero Background */}
+      {/* Full-Bleed Crisp Auto-Changing Hero Background (render active + next slide only for fast LCP) */}
       <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
         {HERO_SLIDES.map((slide, idx) => {
           const isActive = idx === currentSlideIndex;
+          const isNext = idx === nextSlideIndex;
+          if (!isActive && !isNext) return null;
           return (
             <img
               key={slide.id}
               src={slide.image}
-              alt={slide.title}
-              referrerPolicy="no-referrer"
+              alt={`Sky Fit Gym Raipur — ${slide.title.toLowerCase()} (${slide.motto})`}
+              width={1156}
+              height={867}
+              fetchPriority={idx === 0 ? 'high' : 'low'}
+              loading={isActive ? 'eager' : 'lazy'}
+              decoding={idx === 0 ? 'sync' : 'async'}
               className={`absolute inset-0 w-full h-full object-cover transition-all duration-1000 ease-out ${
                 isActive ? 'opacity-100 scale-105' : 'opacity-0 scale-100'
               }`}
@@ -164,8 +172,8 @@ export const Hero: React.FC<HeroProps> = ({ onOpenTrial }) => {
         <div className="absolute top-1/4 left-1/3 -translate-x-1/2 w-[600px] h-[500px] bg-orange-500/10 blur-[150px] rounded-full" />
       </div>
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-6">
-        <div className="max-w-3xl space-y-6">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-4">
+        <div className="max-w-3xl space-y-5">
           {/* Header Badge */}
           <div className="inline-flex flex-wrap items-center gap-3 border border-white/10 px-4 py-1.5 bg-[#0A0A0A]/85 backdrop-blur-sm">
             <span className="w-2 h-2 bg-orange-500 rounded-full animate-pulse" />
@@ -204,7 +212,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenTrial }) => {
 
             {/* Direct Call */}
             <a
-              href={`tel:${GYM_DETAILS.phone}`}
+              href={`tel:${GYM_DETAILS.phoneRaw}`}
               className="border border-white/25 bg-[#0A0A0A]/60 backdrop-blur-sm text-white px-7 py-4 font-bold uppercase tracking-widest text-xs hover:border-orange-500 hover:text-orange-500 transition-colors flex items-center gap-2"
             >
               <Phone className="w-4 h-4 text-orange-500" />
@@ -236,7 +244,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenTrial }) => {
 
       {/* Minimal Background Slide Navigation Bar */}
       <div className="absolute bottom-5 left-0 right-0 z-10 pointer-events-none">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-end justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-end justify-between sm:justify-start gap-6">
           <div className="hidden sm:block pointer-events-auto">
             <div className="text-[10px] font-mono uppercase tracking-[0.22em] text-orange-400 font-bold">
               {activeSlide.category}
@@ -246,7 +254,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenTrial }) => {
             </div>
           </div>
 
-          <div className="flex items-center gap-3 ml-auto pointer-events-auto">
+          <div className="flex items-center gap-3 ml-auto sm:ml-0 pointer-events-auto">
             <div className="flex items-center gap-1.5">
               {HERO_SLIDES.map((slide, idx) => (
                 <button

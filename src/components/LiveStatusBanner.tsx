@@ -119,7 +119,7 @@ export const LiveStatusBanner: React.FC<LiveStatusBannerProps> = ({ isOpenNow, s
                 Direct Contact
               </p>
               <a
-                href={`tel:${GYM_DETAILS.phone}`}
+                href={`tel:${GYM_DETAILS.phoneRaw}`}
                 className="text-2xl sm:text-3xl font-black tracking-tighter leading-none block hover:opacity-80 transition-opacity"
               >
                 {GYM_DETAILS.phone}

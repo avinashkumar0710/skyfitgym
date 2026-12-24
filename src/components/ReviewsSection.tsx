@@ -158,7 +158,7 @@ export const ReviewsSection: React.FC = () => {
               {/* Card Footer: Google verified stamp */}
               <div className="pt-3 border-t border-white/10 flex items-center justify-between text-[10px] uppercase tracking-wider text-gray-500">
                 <span>Google Maps Verified</span>
-                <span className="text-orange-500 font-bold">{review.rating}.0 ★</span>
+                <span className="text-orange-500 font-bold">{review.rating.toFixed(1)} ★</span>
               </div>
 
             </div>

@@ -27,7 +27,7 @@ export const BLOG_POSTS: BlogPost[] = [
     },
     date: 'March 6, 2026',
     readTime: '4 min read',
-    coverImage: '/images/gym/skyfit-strength-area.jpg',
+    coverImage: '/images/gym/skyfit-strength-area.webp',
     tags: ['Posture', 'Strength', 'AIIMS', 'Mobility', 'Core'],
     featured: true,
   },
@@ -156,7 +156,7 @@ export const BLOG_POSTS: BlogPost[] = [
       'Due to the demanding rotational shifts and unpredictable emergency duties of our healthcare neighbors at AIIMS Raipur, Sky Fit Gym has formalized custom membership benefits.',
       '1. Early Bird Shift (06:00 AM – 09:30 AM): Perfect for night-shift doctors coming off duty or nurses preparing for morning rounds.',
       '2. Extended Late Evening Access: Open until 10:00 PM Monday through Saturday so emergency medical staff can decompress with a workout after long surgical shifts.',
-      '3. Verified Medical Discount: Bring your AIIMS Raipur Employee ID or MBBS Student ID card to reception to unlock up to 25% off annual and 6-month plans.',
+      '3. Verified Medical Discount: Bring your AIIMS Raipur Employee ID or MBBS Student ID card to reception to unlock an exclusive 10% institutional concession on quarterly, 6-month, and annual plans.',
       '4. Flexible Freeze Policy: We understand medical exams and outstation postings happen. Members can pause their plan for up to 30 days without financial penalty.'
     ],
     keyTakeaways: [
@@ -170,7 +170,7 @@ export const BLOG_POSTS: BlogPost[] = [
     },
     date: 'February 10, 2026',
     readTime: '3 min read',
-    coverImage: '/images/gym/skyfit-google-map-main.jpg',
+    coverImage: '/images/gym/skyfit-google-map-main.webp',
     tags: ['AIIMS Raipur', 'Medical Perks', 'Discounts', 'Membership', 'Tatibandh'],
   },
   {
