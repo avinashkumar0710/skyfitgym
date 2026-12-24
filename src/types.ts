@@ -10,7 +10,10 @@ export type PageId =
   | 'gallery'
   | 'location'
   | 'faqs'
-  | 'blog';
+  | 'blog'
+  | 'privacy'
+  | 'terms'
+  | 'not-found';
 
 export interface BlogPost {
   id: string;

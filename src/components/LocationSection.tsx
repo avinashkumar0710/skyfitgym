@@ -104,7 +104,7 @@ export const LocationSection: React.FC<LocationSectionProps> = ({
                     <span>Direct Helpline:</span>
                   </div>
                   <a
-                    href={`tel:${GYM_DETAILS.phone}`}
+                    href={`tel:${GYM_DETAILS.phoneRaw}`}
                     className="text-sm font-black text-white hover:text-orange-400 block font-mono tracking-wider"
                   >
                     {GYM_DETAILS.phone}

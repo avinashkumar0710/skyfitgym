@@ -30,9 +30,12 @@ export const AboutSection: React.FC = () => {
           <div className="lg:col-span-6 relative">
             <div className="relative overflow-hidden border border-white/10 shadow-2xl image-overlay">
               <img
-                src="/images/gym/skyfit-interior-wide.jpg"
+                src="/images/gym/skyfit-interior-wide.webp"
                 alt="Sky Fit Gym High Floor Workout Area Tatibandh Raipur"
-                referrerPolicy="no-referrer"
+                width={1280}
+                height={698}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-[420px] object-cover filter brightness-95 group-hover:scale-105 transition-transform duration-700"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent" />

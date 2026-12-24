@@ -161,7 +161,7 @@ export const COMPARISON_CATEGORIES = [
         description: 'True cost calculated on a per-month basis',
       },
       {
-        key: 'totalPrice' as keyof PlanComparisonDetail,
+        key: 'priceFormatted' as keyof PlanComparisonDetail,
         label: 'Total Package Price',
         description: 'One-time investment with zero hidden fees',
       },

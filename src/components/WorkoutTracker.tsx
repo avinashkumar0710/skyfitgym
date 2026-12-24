@@ -31,11 +31,18 @@ const MUSCLE_EXERCISES: Record<MuscleGroup, string[]> = {
   'Full Body': ['Clean and Press', 'Kettlebell Swings', 'Thrusters', 'Burpees'],
 };
 
+const getLocalDateString = (date: Date = new Date()): string => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
 // Seed sample data for immediate visual feedback
 const getInitialSampleLogs = (): WorkoutExerciseLog[] => {
-  const today = new Date().toISOString().split('T')[0];
-  const twoDaysAgo = new Date(Date.now() - 2 * 86400000).toISOString().split('T')[0];
-  const fourDaysAgo = new Date(Date.now() - 4 * 86400000).toISOString().split('T')[0];
+  const today = getLocalDateString();
+  const twoDaysAgo = getLocalDateString(new Date(Date.now() - 2 * 86400000));
+  const fourDaysAgo = getLocalDateString(new Date(Date.now() - 4 * 86400000));
 
   return [
     {
@@ -111,7 +118,7 @@ export const WorkoutTracker: React.FC = () => {
   });
 
   // Form State
-  const [selectedDate, setSelectedDate] = useState<string>(() => new Date().toISOString().split('T')[0]);
+  const [selectedDate, setSelectedDate] = useState<string>(() => getLocalDateString());
   const [selectedMuscle, setSelectedMuscle] = useState<MuscleGroup>('Chest');
   const [exerciseName, setExerciseName] = useState<string>('Barbell Bench Press');
   const [notes, setNotes] = useState<string>('');
@@ -255,14 +262,23 @@ export const WorkoutTracker: React.FC = () => {
     return logs.filter((l) => l.exerciseName === filterExercise);
   }, [logs, filterExercise]);
 
+  // Exercise selected for 1RM Estimator (defaults to first logged exercise when filter is 'All')
+  const selected1RMExercise = useMemo(() => {
+    const unique = allUniqueExercises.filter((e) => e !== 'All');
+    if (filterExercise !== 'All' && unique.includes(filterExercise)) {
+      return filterExercise;
+    }
+    return unique[0] || '';
+  }, [allUniqueExercises, filterExercise]);
+
   // Estimated 1RM calculation for the selected exercise
   const exercise1RM = useMemo(() => {
-    if (filterExercise === 'All') return null;
+    if (!selected1RMExercise) return null;
     let maxEstimated1RM = 0;
     let heaviestWeight = 0;
 
     logs
-      .filter((l) => l.exerciseName === filterExercise)
+      .filter((l) => l.exerciseName === selected1RMExercise)
       .forEach((log) => {
         log.sets.forEach((s) => {
           if (s.completed && s.reps > 0) {
@@ -278,7 +294,7 @@ export const WorkoutTracker: React.FC = () => {
       estimated1RM: Math.round(maxEstimated1RM),
       heaviestWeight,
     };
-  }, [logs, filterExercise]);
+  }, [logs, selected1RMExercise]);
 
   return (
     <div className="bg-[#0C0C0C] border border-white/10 rounded-2xl p-4 sm:p-8 shadow-2xl space-y-8">
@@ -907,7 +923,7 @@ export const WorkoutTracker: React.FC = () => {
               <div className="flex items-center gap-2">
                 <span className="text-xs text-gray-400 font-mono">Exercise:</span>
                 <select
-                  value={filterExercise === 'All' ? 'Barbell Bench Press' : filterExercise}
+                  value={selected1RMExercise}
                   onChange={(e) => setFilterExercise(e.target.value)}
                   className="bg-[#0A0A0A] border border-white/20 text-white text-xs px-3 py-1 rounded font-medium focus:outline-none focus:border-orange-500"
                 >

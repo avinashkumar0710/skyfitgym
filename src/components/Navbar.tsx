@@ -65,9 +65,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div className="relative h-10 sm:h-12 px-2 sm:px-2.5 py-1 bg-white rounded-md border border-gray-200 group-hover:border-orange-500 overflow-hidden flex items-center justify-center transition-all duration-200 group-hover:scale-105 shadow-sm flex-shrink-0">
               <img
                 src="/images/gym/skyfit-official-logo.png"
-                alt="Skyfit Gym"
+                alt="Sky Fit Gym Raipur Official Logo"
+                width={280}
+                height={116}
+                decoding="async"
                 className="h-full w-auto max-h-8 sm:max-h-9 object-contain"
-                referrerPolicy="no-referrer"
               />
             </div>
           </button>

@@ -75,7 +75,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
 
             <div className="flex flex-wrap items-center justify-center gap-3">
               <a
-                href={`tel:${GYM_DETAILS.phone}`}
+                href={`tel:${GYM_DETAILS.phoneRaw}`}
                 className="flex items-center gap-2 px-6 py-3.5 bg-white border border-gray-300 hover:border-orange-500 hover:text-orange-600 text-slate-900 text-xs font-black uppercase tracking-widest transition-all"
               >
                 <Phone className="w-4 h-4 text-orange-600" />
@@ -106,8 +106,11 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 <img
                   src="/images/gym/skyfit-official-logo.png"
                   alt="Sky Fit Gym Official Logo"
+                  width={280}
+                  height={116}
+                  loading="lazy"
+                  decoding="async"
                   className="h-full w-auto object-contain"
-                  referrerPolicy="no-referrer"
                 />
               </div>
               <div>
@@ -259,7 +262,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
 
               <div className="flex items-center gap-2">
                 <Phone className="w-4 h-4 text-orange-600 flex-shrink-0" />
-                <a href={`tel:${GYM_DETAILS.phone}`} className="hover:text-orange-600 font-bold text-slate-900 font-mono tracking-wider">
+                <a href={`tel:${GYM_DETAILS.phoneRaw}`} className="hover:text-orange-600 font-bold text-slate-900 font-mono tracking-wider">
                   {GYM_DETAILS.phone}
                 </a>
               </div>
@@ -321,10 +324,34 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           </div>
         </div>
 
-        {/* Bottom copyright row */}
-        <div className="pt-6 mt-6 border-t border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-[10px] uppercase tracking-widest text-slate-700">
-          <div>
-            © {new Date().getFullYear()} Sky Fit Gym, Raipur. All rights reserved.
+        {/* Bottom copyright & legal row */}
+        <div className="pt-6 mt-6 border-t border-gray-200 flex flex-col lg:flex-row items-center justify-between gap-4 text-[10px] uppercase tracking-widest text-slate-700">
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <span>© {new Date().getFullYear()} Sky Fit Gym, Raipur. All rights reserved.</span>
+            <span className="hidden sm:inline">•</span>
+            <button
+              type="button"
+              onClick={() => handleNav('privacy')}
+              className="hover:text-orange-600 font-bold uppercase cursor-pointer"
+            >
+              Privacy Policy
+            </button>
+            <span>•</span>
+            <button
+              type="button"
+              onClick={() => handleNav('terms')}
+              className="hover:text-orange-600 font-bold uppercase cursor-pointer"
+            >
+              Terms & Conditions
+            </button>
+            <span>•</span>
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event('skyfit:open-cookie-preferences'))}
+              className="hover:text-orange-600 font-bold uppercase cursor-pointer"
+            >
+              Cookie Preferences
+            </button>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-4">
             <button

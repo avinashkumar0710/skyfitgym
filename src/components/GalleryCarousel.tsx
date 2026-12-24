@@ -37,12 +37,12 @@ export const GalleryCarousel: React.FC<GalleryCarouselProps> = ({
 
   const carouselRef = useRef<HTMLDivElement>(null);
   const thumbStripRef = useRef<HTMLDivElement>(null);
-  const progressTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const progressTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const AUTOPLAY_INTERVAL = 5000; // 5 seconds per slide
   const PROGRESS_TICK = 50; // update progress bar every 50ms
 
   const categories = [
-    { id: 'all', label: 'All Photos (11)' },
+    { id: 'all', label: `All Photos (${items.length})` },
     { id: 'floor', label: '4th Floor Ambiance' },
     { id: 'equipment', label: 'Iron & Machines' },
     { id: 'training', label: 'Functional Turf' },
@@ -127,11 +127,13 @@ export const GalleryCarousel: React.FC<GalleryCarouselProps> = ({
   // Keyboard navigation
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      const targetTag = (e.target as HTMLElement | null)?.tagName;
+      const isInteractiveElement = targetTag === 'INPUT' || targetTag === 'TEXTAREA' || targetTag === 'SELECT' || targetTag === 'BUTTON' || targetTag === 'A';
       if (e.key === 'ArrowRight') handleNext();
       if (e.key === 'ArrowLeft') handlePrev();
       if (e.key === 'Escape' && isFullscreen) setIsFullscreen(false);
-      if (e.key === ' ' && !isFullscreen) {
-        // Space to toggle play/pause
+      if (e.key === ' ' && !isFullscreen && !isInteractiveElement) {
+        e.preventDefault();
         setIsAutoPlayEnabled((prev) => !prev);
       }
     };
@@ -395,7 +397,10 @@ export const GalleryCarousel: React.FC<GalleryCarouselProps> = ({
                 <img
                   src={item.imageUrl}
                   alt={item.title}
-                  referrerPolicy="no-referrer"
+                  width={128}
+                  height={80}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-colors" />

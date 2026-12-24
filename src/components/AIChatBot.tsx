@@ -14,11 +14,13 @@ import {
   Loader2,
   ChevronDown,
 } from 'lucide-react';
-import { ChatMessage } from '../types';
+import { ChatMessage, PageId } from '../types';
 import { GYM_DETAILS } from '../data/gymData';
+import { trackEvent } from '../utils/analytics';
 
 interface AIChatBotProps {
   onOpenBookingModal: () => void;
+  onNavigate?: (page: PageId) => void;
 }
 
 const INITIAL_MESSAGES: ChatMessage[] = [
@@ -38,7 +40,7 @@ const SUGGESTED_QUESTIONS = [
   'Create a 3-day muscle building split',
 ];
 
-export const AIChatBot: React.FC<AIChatBotProps> = ({ onOpenBookingModal }) => {
+export const AIChatBot: React.FC<AIChatBotProps> = ({ onOpenBookingModal, onNavigate }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>(INITIAL_MESSAGES);
   const [input, setInput] = useState('');
@@ -48,6 +50,8 @@ export const AIChatBot: React.FC<AIChatBotProps> = ({ onOpenBookingModal }) => {
   const [bookingName, setBookingName] = useState('');
   const [bookingPhone, setBookingPhone] = useState('');
   const [bookingSlot, setBookingSlot] = useState('Morning (6:00 AM - 9:00 AM)');
+  const [bookingHoneypot, setBookingHoneypot] = useState('');
+  const [bookingFormLoadedAt, setBookingFormLoadedAt] = useState<number>(() => Date.now());
   const [bookingSuccess, setBookingSuccess] = useState<string | null>(null);
   const [isBookingSubmitting, setIsBookingSubmitting] = useState(false);
 
@@ -65,9 +69,18 @@ export const AIChatBot: React.FC<AIChatBotProps> = ({ onOpenBookingModal }) => {
     }
   }, [isOpen, messages]);
 
+  useEffect(() => {
+    if (showInlineBooking) {
+      setBookingFormLoadedAt(Date.now());
+      setBookingHoneypot('');
+    }
+  }, [showInlineBooking]);
+
   const handleSend = async (textToSend?: string) => {
     const messageText = (textToSend || input).trim();
     if (!messageText || isLoading) return;
+
+    trackEvent('ai_chat_message', { model: selectedModel });
 
     const userMessage: ChatMessage = {
       id: `user-${Date.now()}`,
@@ -145,7 +158,18 @@ export const AIChatBot: React.FC<AIChatBotProps> = ({ onOpenBookingModal }) => {
 
   const handleInlineBookingSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!bookingName || !bookingPhone) return;
+    if (!bookingName.trim() || bookingPhone.replace(/\D/g, '').length < 7) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `booking-err-${Date.now()}`,
+          role: 'model',
+          text: 'Please enter your full name and a valid phone number (at least 7 digits) to reserve your free trial pass.',
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        },
+      ]);
+      return;
+    }
 
     setIsBookingSubmitting(true);
     try {
@@ -153,23 +177,42 @@ export const AIChatBot: React.FC<AIChatBotProps> = ({ onOpenBookingModal }) => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name: bookingName,
-          phone: bookingPhone,
+          name: bookingName.trim(),
+          phone: bookingPhone.trim(),
           preferredSlot: bookingSlot,
           program: 'AI Chat Assistant Booking',
+          website: bookingHoneypot,
+          formLoadedAt: bookingFormLoadedAt,
         }),
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        if (response.status >= 400 && response.status < 500) {
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: `booking-err-${Date.now()}`,
+              role: 'model',
+              text: data.error || 'Please check your name and phone number and try again.',
+              timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            },
+          ]);
+          return;
+        }
+        throw new Error(data.error || `HTTP ${response.status}`);
+      }
+
       const bookingId = data.booking?.id || `SKY-${Math.floor(100000 + Math.random() * 900000)}`;
       setBookingSuccess(bookingId);
+      trackEvent('trial_booking_submitted', { program: 'AI Chat Assistant Booking' });
 
       setMessages((prev) => [
         ...prev,
         {
           id: `booking-confirm-${Date.now()}`,
           role: 'model',
-          text: `Booking Confirmed!\n\nPass Reference: ${bookingId}\nName: ${bookingName}\nContact: ${bookingPhone}\nTime Window: ${bookingSlot}\nLocation: 4th Floor, Gagan Regency, Opp. AIIMS Raipur Gate No. 1\n\nPlease show this confirmation at the front desk or call 092446 71318 when you arrive. See you on the training deck!`,
+          text: `Booking Confirmed!\n\nPass Reference: ${bookingId}\nName: ${bookingName.trim()}\nContact: ${bookingPhone.trim()}\nTime Window: ${bookingSlot}\nLocation: 4th Floor, Gagan Regency, Opp. AIIMS Raipur Gate No. 1\n\nPlease show this confirmation at the front desk or call 092446 71318 when you arrive. See you on the training deck!`,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         },
       ]);
@@ -186,22 +229,22 @@ export const AIChatBot: React.FC<AIChatBotProps> = ({ onOpenBookingModal }) => {
 
   return (
     <>
-      {/* Floating AI Chatbot Button (Bottom Left) */}
+      {/* Floating AI Chatbot Button (Bottom-Left on Mobile, Docked Bottom-Right on Desktop) */}
       <div
         id="ai-chatbot-trigger"
-        className="fixed bottom-20 left-4 sm:bottom-8 sm:left-8 z-40 select-none"
+        className="fixed bottom-20 left-3 sm:bottom-[172px] sm:left-auto sm:right-8 z-40 select-none"
       >
         <button
           type="button"
           onClick={() => setIsOpen(!isOpen)}
-          className="group relative flex items-center gap-2.5 bg-[#0e0e0e]/95 hover:bg-black backdrop-blur-md border border-orange-500/50 hover:border-orange-500 py-2 sm:py-2.5 px-3.5 sm:px-4 rounded-full shadow-[0_10px_30px_rgba(249,115,22,0.3)] hover:shadow-[0_14px_40px_rgba(249,115,22,0.45)] transition-all duration-300"
+          className="group relative flex items-center gap-2 sm:gap-2.5 bg-[#0e0e0e]/95 hover:bg-black backdrop-blur-md border border-orange-500/50 hover:border-orange-500 py-2 px-2.5 sm:py-2.5 sm:px-4 rounded-full shadow-[0_10px_30px_rgba(249,115,22,0.3)] hover:shadow-[0_14px_40px_rgba(249,115,22,0.45)] transition-all duration-300 cursor-pointer"
           title="Open Sky Fit AI Fitness Coach & Desk Assistant"
         >
           {/* Animated Soft Glow Ring */}
           <span className="absolute -inset-1 rounded-full bg-orange-500/20 animate-pulse pointer-events-none" />
 
           {/* Bot Avatar Icon */}
-          <div className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-orange-500 flex items-center justify-center text-black shadow-md flex-shrink-0">
+          <div className="relative w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-orange-500 flex items-center justify-center text-black shadow-md flex-shrink-0">
             <Bot className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.2]" />
             <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-green-400 rounded-full border border-black" />
           </div>
@@ -222,7 +265,7 @@ export const AIChatBot: React.FC<AIChatBotProps> = ({ onOpenBookingModal }) => {
       {isOpen && (
         <div
           id="ai-chatbot-panel"
-          className="fixed bottom-36 left-4 sm:bottom-24 sm:left-8 z-50 w-[calc(100vw-32px)] sm:w-[420px] max-w-[440px] h-[580px] max-h-[82vh] bg-[#0A0A0A] border border-white/20 rounded-xl shadow-2xl flex flex-col overflow-hidden backdrop-blur-xl animate-in fade-in slide-in-from-bottom-5 duration-200"
+          className="fixed bottom-36 left-4 sm:bottom-8 sm:left-auto sm:right-8 z-50 w-[calc(100vw-32px)] sm:w-[420px] max-w-[440px] h-[560px] max-h-[calc(100vh-110px)] bg-[#0A0A0A] border border-white/20 rounded-xl shadow-2xl flex flex-col overflow-hidden backdrop-blur-xl animate-in fade-in slide-in-from-bottom-5 duration-200"
         >
           {/* Header */}
           <div className="bg-[#121212] border-b border-white/10 px-4 py-3 flex items-center justify-between">
@@ -382,6 +425,16 @@ export const AIChatBot: React.FC<AIChatBotProps> = ({ onOpenBookingModal }) => {
                 </p>
 
                 <form onSubmit={handleInlineBookingSubmit} className="space-y-2.5">
+                  <div className="sr-only" aria-hidden="true">
+                    <input
+                      type="text"
+                      name="website"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={bookingHoneypot}
+                      onChange={(e) => setBookingHoneypot(e.target.value)}
+                    />
+                  </div>
                   <div>
                     <input
                       type="text"
@@ -414,6 +467,22 @@ export const AIChatBot: React.FC<AIChatBotProps> = ({ onOpenBookingModal }) => {
                       <option value="Late Night (8:00 PM - 10:00 PM)">Late Night (8:00 PM - 10:00 PM)</option>
                     </select>
                   </div>
+                  {onNavigate && (
+                    <p className="text-[10px] text-gray-400">
+                      Protected by our{' '}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsOpen(false);
+                          onNavigate('privacy');
+                        }}
+                        className="text-orange-400 hover:underline cursor-pointer"
+                      >
+                        Privacy Policy
+                      </button>
+                      .
+                    </p>
+                  )}
                   <button
                     type="submit"
                     disabled={isBookingSubmitting}

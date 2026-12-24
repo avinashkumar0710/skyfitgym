@@ -47,7 +47,7 @@ export const TrackerPage: React.FC<TrackerPageProps> = ({ onNavigate, onOpenTria
             MEMBER GOAL <span className="text-orange-500 italic">& TRANSFORMATION TRACKER</span>
           </h1>
           <p className="text-gray-400 text-sm max-w-2xl font-light leading-relaxed">
-            Track your body weight trajectory, target milestones, and body fat reduction with interactive D3/Recharts visual analytics. Plus, record progressive overload on Sky Fit's 4th-floor equipment.
+            Track your body weight trajectory, target milestones, and body fat reduction with interactive Recharts visual analytics. Plus, record progressive overload on Sky Fit's 4th-floor equipment.
           </p>
         </div>
 

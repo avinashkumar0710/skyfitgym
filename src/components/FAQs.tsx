@@ -279,7 +279,7 @@ export const FAQs: React.FC<FAQsProps> = ({
 
           <div className="flex flex-wrap items-center justify-center gap-3 flex-shrink-0">
             <a
-              href={`tel:${GYM_DETAILS.phone}`}
+              href={`tel:${GYM_DETAILS.phoneRaw}`}
               className="inline-flex items-center gap-2 px-5 py-3 border border-white/20 hover:border-orange-500 hover:text-orange-400 text-white text-xs font-bold uppercase tracking-wider transition-all faq-call-btn"
             >
               <Phone className="w-3.5 h-3.5 text-orange-500" />

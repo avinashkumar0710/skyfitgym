@@ -39,6 +39,13 @@ import { MemberGoalProfile, GoalProgressEntry, FitnessGoalType } from '../types'
 const PROFILE_STORAGE_KEY = 'skyfit_member_goal_profile_v1';
 const ENTRIES_STORAGE_KEY = 'skyfit_member_goal_entries_v1';
 
+const getLocalDateString = (date: Date = new Date()): string => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
 // Seed sample transformation data representing an 8-week journey at Skyfit
 const getDefaultProfile = (): MemberGoalProfile => ({
   name: 'Sky Fit Member',
@@ -48,13 +55,13 @@ const getDefaultProfile = (): MemberGoalProfile => ({
   startingBodyFatPercent: 25.5,
   targetBodyFatPercent: 15.0,
   heightCm: 178,
-  startDate: new Date(Date.now() - 56 * 86400000).toISOString().split('T')[0], // 8 weeks ago
-  targetDate: new Date(Date.now() + 28 * 86400000).toISOString().split('T')[0], // 4 weeks ahead
+  startDate: getLocalDateString(new Date(Date.now() - 56 * 86400000)), // 8 weeks ago
+  targetDate: getLocalDateString(new Date(Date.now() + 28 * 86400000)), // 4 weeks ahead
 });
 
 const getDefaultEntries = (): GoalProgressEntry[] => {
   const baseTime = Date.now();
-  const daysAgo = (days: number) => new Date(baseTime - days * 86400000).toISOString().split('T')[0];
+  const daysAgo = (days: number) => getLocalDateString(new Date(baseTime - days * 86400000));
 
   return [
     {
@@ -147,7 +154,7 @@ export const MemberGoalTracker: React.FC<MemberGoalTrackerProps> = ({ onOpenTria
 
   // New Check-in Form Inputs
   const [newEntryForm, setNewEntryForm] = useState({
-    date: new Date().toISOString().split('T')[0],
+    date: getLocalDateString(),
     weightKg: '',
     bodyFatPercent: '',
     notes: '',
@@ -188,15 +195,20 @@ export const MemberGoalTracker: React.FC<MemberGoalTrackerProps> = ({ onOpenTria
   const currentWeight = latestEntry ? latestEntry.weightKg : profile.startingWeightKg;
   const currentBodyFat = latestEntry ? latestEntry.bodyFatPercent : profile.startingBodyFatPercent;
 
-  // Calculate Key Metrics
+  // Calculate Key Metrics (directed toward goal)
   const isWeightLoss = profile.startingWeightKg >= profile.targetWeightKg;
   const totalWeightGoalDelta = Math.abs(profile.startingWeightKg - profile.targetWeightKg);
-  const currentWeightDelta = Math.abs(currentWeight - profile.startingWeightKg);
-  const weightRemaining = Math.abs(currentWeight - profile.targetWeightKg);
+  const netWeightChange = currentWeight - profile.startingWeightKg;
+  const signedWeightProgress = isWeightLoss
+    ? profile.startingWeightKg - currentWeight
+    : currentWeight - profile.startingWeightKg;
+  const weightRemaining = isWeightLoss
+    ? Math.max(0, currentWeight - profile.targetWeightKg)
+    : Math.max(0, profile.targetWeightKg - currentWeight);
 
-  // Percentage of weight goal achieved
+  // Percentage of weight goal achieved (0% when moving away from target)
   const progressPercent = totalWeightGoalDelta > 0
-    ? Math.min(100, Math.max(0, Math.round((currentWeightDelta / totalWeightGoalDelta) * 100)))
+    ? Math.min(100, Math.max(0, Math.round((signedWeightProgress / totalWeightGoalDelta) * 100)))
     : 100;
 
   // Body Fat % Delta
@@ -271,7 +283,7 @@ export const MemberGoalTracker: React.FC<MemberGoalTrackerProps> = ({ onOpenTria
 
     const newEntry: GoalProgressEntry = {
       id: `entry-${Date.now()}`,
-      date: newEntryForm.date || new Date().toISOString().split('T')[0],
+      date: newEntryForm.date || getLocalDateString(),
       weightKg: Number(weight.toFixed(1)),
       bodyFatPercent: isNaN(bodyFat) ? currentBodyFat : Number(bodyFat.toFixed(1)),
       notes: newEntryForm.notes.trim() || undefined,
@@ -283,7 +295,7 @@ export const MemberGoalTracker: React.FC<MemberGoalTrackerProps> = ({ onOpenTria
     setEntries((prev) => [...prev, newEntry]);
     setShowAddEntryModal(false);
     setNewEntryForm({
-      date: new Date().toISOString().split('T')[0],
+      date: getLocalDateString(),
       weightKg: '',
       bodyFatPercent: '',
       notes: '',
@@ -313,7 +325,7 @@ export const MemberGoalTracker: React.FC<MemberGoalTrackerProps> = ({ onOpenTria
   // Clear all and start personal fresh journey
   const handleClearPersonal = () => {
     if (window.confirm('Clear sample history and start your own personal log from today?')) {
-      const today = new Date().toISOString().split('T')[0];
+      const today = getLocalDateString();
       const singleInitial: GoalProgressEntry = {
         id: `entry-${Date.now()}`,
         date: today,
@@ -346,7 +358,7 @@ export const MemberGoalTracker: React.FC<MemberGoalTrackerProps> = ({ onOpenTria
               </span>
             </div>
             <p className="text-xs text-gray-400 font-light mt-0.5">
-              Tracking personal weight trajectory & body fat % with D3/Recharts interactive analytics.
+              Tracking personal weight trajectory & body fat % with Recharts interactive analytics.
             </p>
           </div>
         </div>
@@ -357,7 +369,7 @@ export const MemberGoalTracker: React.FC<MemberGoalTrackerProps> = ({ onOpenTria
             type="button"
             onClick={() => {
               setNewEntryForm({
-                date: new Date().toISOString().split('T')[0],
+                date: getLocalDateString(),
                 weightKg: currentWeight.toString(),
                 bodyFatPercent: currentBodyFat.toString(),
                 notes: '',
@@ -415,15 +427,15 @@ export const MemberGoalTracker: React.FC<MemberGoalTrackerProps> = ({ onOpenTria
               <span className="text-xs text-gray-400 font-mono">kg</span>
             </div>
             <div className="flex items-center gap-1.5 mt-1 text-[11px] font-mono">
-              {isWeightLoss ? (
-                <span className="text-emerald-400 flex items-center font-semibold">
+              {netWeightChange <= 0 ? (
+                <span className={`${isWeightLoss ? 'text-emerald-400' : 'text-amber-400'} flex items-center font-semibold`}>
                   <TrendingDown className="w-3 h-3 mr-0.5 inline" />
-                  -{(profile.startingWeightKg - currentWeight).toFixed(1)} kg
+                  {netWeightChange.toFixed(1)} kg
                 </span>
               ) : (
-                <span className="text-orange-400 flex items-center font-semibold">
+                <span className={`${!isWeightLoss ? 'text-emerald-400' : 'text-amber-400'} flex items-center font-semibold`}>
                   <TrendingUp className="w-3 h-3 mr-0.5 inline" />
-                  +{(currentWeight - profile.startingWeightKg).toFixed(1)} kg
+                  +{netWeightChange.toFixed(1)} kg
                 </span>
               )}
               <span className="text-gray-500">from start ({profile.startingWeightKg} kg)</span>

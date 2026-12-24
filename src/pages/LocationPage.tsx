@@ -147,7 +147,7 @@ export const LocationPage: React.FC<LocationPageProps> = ({
 
             <div className="flex items-center gap-3">
               <a
-                href={`tel:${GYM_DETAILS.phone}`}
+                href={`tel:${GYM_DETAILS.phoneRaw}`}
                 className="px-6 py-3 bg-orange-500 hover:bg-orange-400 text-black text-xs font-bold uppercase tracking-wider transition-colors flex items-center gap-2"
               >
                 <Phone className="w-4 h-4" />
