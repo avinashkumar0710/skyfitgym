@@ -1,0 +1,8 @@
+{
+  "name": "Sky Fit Gym Raipur",
+  "description": "Official website for Sky Fit Gym, premier 4th-floor fitness center located opposite AIIMS Raipur Gate No. 1, Gagan Regency, Tatibandh, Raipur, Chhattisgarh. Features workout programs, pricing, schedule, fitness blog, and BMI tools.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

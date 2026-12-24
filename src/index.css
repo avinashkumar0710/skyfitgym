@@ -1,0 +1,972 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Noto Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-weight: 300;
+    background-color: #0A0A0A;
+    color: #ffffff;
+  }
+  
+  body {
+    font-family: 'Noto Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-weight: 300;
+  }
+
+  h1, h2, h3, h4, h5, h6, .font-display {
+    font-family: 'Noto Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0A0A0A;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #262626;
+    border-radius: 0px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #f97316;
+  }
+}
+
+@keyframes phone-ring {
+  0%, 100% {
+    transform: rotate(0deg) scale(1);
+  }
+  10%, 30% {
+    transform: rotate(-14deg) scale(1.1);
+  }
+  20%, 40% {
+    transform: rotate(14deg) scale(1.1);
+  }
+  50% {
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.9;
+  }
+  60% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+@keyframes float-badge {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.animate-phone-ring {
+  animation: phone-ring 2.4s infinite ease-in-out;
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+}
+
+.animate-float-badge {
+  animation: float-badge 3s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   2-Way Theme Engine: Complete Light Mode Inversion & Text Readability System
+   Dark mode: athletic obsidian/carbon with vivid orange accents.
+   Light mode: high-contrast, clean slate surfaces with razor-sharp typography.
+   ========================================================================== */
+
+html.light {
+  background-color: #f8fafc;
+  color: #0f172a;
+}
+
+html.light body {
+  background-color: #f8fafc;
+  color: #0f172a;
+}
+
+html.light ::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+html.light ::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+}
+
+html.light ::-webkit-scrollbar-thumb:hover {
+  background: #f97316;
+}
+
+/* Base Dark Canvas Hexes -> Alternating Off-White (#f4f4f1) & Crisp White (#ffffff) */
+html.light .bg-\[\#0A0A0A\],
+html.light .bg-\[\#0a0a0a\],
+html.light .bg-\[\#080808\],
+html.light .bg-\[\#070707\],
+html.light .bg-\[\#050505\],
+html.light .bg-\[\#0C0C0C\],
+html.light .bg-\[\#0c0c0c\],
+html.light .bg-\[\#0B0B0B\],
+html.light .bg-\[\#0b0b0b\],
+html.light .bg-\[\#0D0D0D\],
+html.light .bg-\[\#0d0d0d\],
+html.light .bg-\[\#000000\] {
+  background-color: #f4f4f1 !important;
+}
+
+html.light .bg-\[\#0e0e0e\],
+html.light .bg-\[\#0E0E0E\],
+html.light .bg-black:not(.keep-black):not(.btn-black) {
+  background-color: #ffffff !important;
+}
+
+/* Navbar Light Mode */
+html.light header {
+  background: rgba(255, 255, 255, 0.96) !important;
+  border-bottom-color: #e5e7eb !important;
+  box-shadow: 0 1px 4px 0 rgba(0, 0, 0, 0.05) !important;
+}
+
+/* Translucent Overlays & Blurs */
+html.light .bg-\[\#0A0A0A\]\/95,
+html.light .bg-\[\#0A0A0A\]\/90,
+html.light .bg-\[\#0A0A0A\]\/85,
+html.light .bg-\[\#0A0A0A\]\/80,
+html.light .bg-\[\#0A0A0A\]\/60,
+html.light .bg-black\/95,
+html.light .bg-black\/90,
+html.light .bg-black\/80,
+html.light .bg-black\/75,
+html.light .bg-black\/70,
+html.light .bg-black\/60,
+html.light .bg-black\/50 {
+  background-color: rgba(255, 255, 255, 0.95) !important;
+  backdrop-filter: blur(12px);
+}
+
+/* Modal Backdrops (Dimmed overlay outside of modals) */
+html.light .fixed.inset-0.bg-black\/85,
+html.light .fixed.inset-0.bg-black\/80,
+html.light .fixed.inset-0.bg-black\/90,
+html.light .fixed.inset-0.bg-black\/95 {
+  background-color: rgba(15, 23, 42, 0.6) !important;
+  backdrop-filter: blur(8px) !important;
+}
+
+/* Card, Panel & Elevated Container Hexes -> Pure White (#ffffff) with subtle border & shadow */
+html.light .bg-\[\#111\],
+html.light .bg-\[\#111111\],
+html.light .bg-\[\#121212\],
+html.light .bg-\[\#131714\],
+html.light .bg-\[\#141414\],
+html.light .bg-\[\#151515\],
+html.light .bg-\[\#161616\],
+html.light .bg-\[\#181818\],
+html.light .bg-\[\#1a1208\],
+html.light .bg-\[\#1a1a1a\],
+html.light .bg-\[\#1A1A1A\],
+html.light .bg-\[\#1c1c1c\],
+html.light .bg-\[\#1e1e1e\],
+html.light .bg-\[\#202020\],
+html.light .bg-\[\#222\],
+html.light .bg-\[\#222222\],
+html.light .bg-\[\#252525\],
+html.light .bg-\[\#262626\],
+html.light .bg-\[\#303030\],
+html.light #programs .bg-black,
+html.light #memberships .bg-black,
+html.light #schedule .bg-black,
+html.light #schedule .bg-black\/40,
+html.light #reviews .bg-black,
+html.light #location .bg-black,
+html.light #location .bg-\[\#0e0e0e\],
+html.light #about .bg-black,
+html.light #about .bg-black\/40,
+html.light #about .bg-black\/50,
+html.light #calculator .bg-black,
+html.light #tracker .bg-black,
+html.light #faqs-component .bg-black,
+html.light .card-elevated {
+  background-color: #ffffff !important;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05) !important;
+}
+
+html.light #reviews .bg-\[\#1c1c1c\] {
+  background-color: #e2e8f0 !important;
+}
+
+/* Translucent White Chips and Badges */
+html.light .bg-white\/5,
+html.light .bg-white\/10 {
+  background-color: rgba(0, 0, 0, 0.05) !important;
+}
+html.light .bg-white\/15,
+html.light .bg-white\/20 {
+  background-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+/* ==========================================================================
+   Page Headers & Specific Banner Overrides in Light Mode
+   ========================================================================== */
+
+/* Universal PageHeader on all subpages */
+html.light .page-header-banner,
+html.light .from-black.via-\[\#0E0E0E\].to-\[\#0A0A0A\],
+html.light .from-black.via-\[\#0e0e0e\].to-\[\#0a0a0a\] {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+  border-bottom-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+/* Blog Page Top Header */
+html.light .blog-header-banner {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+  border-bottom-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+/* Blog Page Featured Spotlight Banner */
+html.light .blog-featured-banner {
+  background: #ffffff !important;
+  border-color: rgba(0, 0, 0, 0.1) !important;
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05) !important;
+}
+
+/* Blog Page Consultation CTA Banner */
+html.light .blog-cta-banner {
+  background: #ffffff !important;
+  border-color: rgba(0, 0, 0, 0.1) !important;
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05) !important;
+}
+
+/* Home Page Bottom CTA Banner */
+html.light .home-cta-banner {
+  background: #f4f4f1 !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04) !important;
+}
+
+/* About Page CTA Banner */
+html.light .about-cta-banner {
+  background: #ffffff !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04) !important;
+}
+
+/* Location Page Transit Banner */
+html.light .location-transit-banner {
+  background: #fff7ed !important;
+  border-color: rgba(249, 115, 22, 0.25) !important;
+}
+
+/* Plan Comparison Economic Insight Banner */
+html.light .plan-highlight-banner {
+  background: #ffffff !important;
+  border: 1.5px solid #94a3b8 !important;
+}
+
+/* Membership Pricing Cards - Join The Elite Button Light Mode Contrast Fix */
+html.light .membership-join-btn {
+  color: #0f172a !important;
+  background-color: #f8fafc !important;
+  border: 1.5px solid #0f172a !important;
+}
+
+html.light .membership-join-btn:hover {
+  background-color: #f97316 !important;
+  border-color: #f97316 !important;
+  color: #000000 !important;
+}
+
+/* Plan Comparison Section & Grid Borders in Light Mode */
+html.light .plan-comparison-section {
+  border: 2px solid #94a3b8 !important;
+  background-color: #f8fafc !important;
+  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06) !important;
+}
+
+html.light .plan-comparison-panel,
+html.light .plan-comparison-footer {
+  border: 1.5px solid #94a3b8 !important;
+  background-color: #ffffff !important;
+}
+
+html.light .plan-comparison-matrix {
+  border: 2px solid #64748b !important;
+  background-color: #ffffff !important;
+}
+
+html.light .plan-comparison-panel .border-white\/10,
+html.light .plan-comparison-panel .border-white\/15,
+html.light .plan-comparison-panel .border-white\/20,
+html.light .plan-comparison-matrix .border-white\/10,
+html.light .plan-comparison-matrix .border-white\/15,
+html.light .plan-comparison-matrix .border-white\/20 {
+  border-color: #cbd5e1 !important;
+}
+
+html.light .plan-comparison-matrix .divide-white\/10 > :not(:first-child),
+html.light .plan-comparison-matrix .divide-white\/15 > :not(:first-child),
+html.light .plan-comparison-matrix .divide-white\/20 > :not(:first-child) {
+  border-color: #cbd5e1 !important;
+}
+
+html.light .plan-swap-btn {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+  border: 1.5px solid #64748b !important;
+}
+
+html.light .plan-swap-btn:hover {
+  background-color: #f97316 !important;
+  border-color: #f97316 !important;
+  color: #000000 !important;
+}
+
+/* Workout Tracker AIIMS Resident Tip Card */
+html.light .workout-tip-card {
+  background: #fff7ed !important;
+  border-color: rgba(249, 115, 22, 0.25) !important;
+}
+
+/* Member Goal Tracker Coach Callout */
+html.light .goal-callout-card {
+  background: #fff7ed !important;
+  border-color: rgba(249, 115, 22, 0.25) !important;
+}
+
+/* AI Chatbot Message Thread */
+html.light .chat-thread-container {
+  background: #f8fafc !important;
+}
+
+/* Hero Section Ambient Background Overlays */
+html.light .hero-bg-overlay-r {
+  background: linear-gradient(to right, rgba(248, 250, 252, 0.94) 0%, rgba(248, 250, 252, 0.78) 45%, rgba(248, 250, 252, 0.25) 100%) !important;
+}
+
+html.light .hero-bg-overlay-t {
+  background: linear-gradient(to top, rgba(248, 250, 252, 0.92) 0%, rgba(248, 250, 252, 0.1) 45%, rgba(248, 250, 252, 0.65) 100%) !important;
+}
+
+/* ==========================================================================
+   FAQs Component & FAQs Page Light Mode Styling
+   ========================================================================== */
+
+/* Search input in FAQs */
+html.light .faq-search-input {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: rgba(0, 0, 0, 0.16) !important;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04) !important;
+}
+
+html.light .faq-search-input::placeholder {
+  color: #94a3b8 !important;
+}
+
+/* Category Filter Pills */
+html.light .faq-category-pill.is-inactive {
+  background-color: #ffffff !important;
+  color: #334155 !important;
+  border-color: rgba(0, 0, 0, 0.12) !important;
+}
+
+html.light .faq-category-pill.is-inactive:hover {
+  border-color: #ea580c !important;
+  color: #ea580c !important;
+}
+
+html.light .faq-category-pill.is-inactive span {
+  color: #334155 !important;
+}
+
+html.light .faq-category-pill.is-inactive:hover span {
+  color: #ea580c !important;
+}
+
+html.light .faq-category-pill.is-inactive span.font-mono {
+  background-color: rgba(0, 0, 0, 0.06) !important;
+  color: #475569 !important;
+}
+
+html.light .faq-category-pill.is-active {
+  background-color: #f97316 !important;
+  color: #000000 !important;
+  border-color: #f97316 !important;
+}
+
+html.light .faq-category-pill.is-active span {
+  color: #000000 !important;
+}
+
+html.light .faq-category-pill.is-active span.font-mono {
+  background-color: rgba(0, 0, 0, 0.2) !important;
+  color: #000000 !important;
+}
+
+/* Accordion Cards */
+html.light .faq-accordion-card {
+  background-color: #ffffff !important;
+}
+
+html.light .faq-accordion-card.is-closed {
+  border-color: rgba(0, 0, 0, 0.1) !important;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04) !important;
+}
+
+html.light .faq-accordion-card.is-closed:hover {
+  border-color: rgba(0, 0, 0, 0.2) !important;
+  box-shadow: 0 4px 12px 0 rgba(0, 0, 0, 0.05) !important;
+}
+
+html.light .faq-accordion-card.is-open {
+  border: 1.5px solid #ea580c !important;
+  box-shadow: 0 4px 20px -2px rgba(234, 88, 12, 0.1) !important;
+}
+
+html.light .faq-accordion-card h3 {
+  color: #0f172a !important;
+}
+
+html.light .faq-accordion-card [id^="faq-answer-"] {
+  color: #334155 !important;
+  border-top-color: rgba(0, 0, 0, 0.06) !important;
+}
+
+html.light .faq-accordion-card [id^="faq-answer-"] p,
+html.light .faq-accordion-card [id^="faq-answer-"] li {
+  color: #334155 !important;
+}
+
+html.light .faq-accordion-card [id^="faq-answer-"] strong {
+  color: #0f172a !important;
+}
+
+html.light .faq-accordion-card span.text-orange-400 {
+  color: #c2410c !important;
+  background-color: rgba(234, 88, 12, 0.1) !important;
+  border-color: rgba(234, 88, 12, 0.25) !important;
+}
+
+html.light .faq-accordion-card span.text-emerald-400 {
+  color: #047857 !important;
+  background-color: rgba(16, 185, 129, 0.1) !important;
+  border-color: rgba(16, 185, 129, 0.25) !important;
+}
+
+html.light .faq-accordion-card .bg-white\/5 {
+  background-color: rgba(0, 0, 0, 0.06) !important;
+  color: #475569 !important;
+}
+
+html.light .faq-empty-state {
+  background-color: #ffffff !important;
+  border-color: rgba(0, 0, 0, 0.1) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04) !important;
+}
+
+/* Still Have Questions CTA Banner */
+html.light .faq-cta-banner {
+  background: #ffffff !important;
+  border: 1px solid rgba(0, 0, 0, 0.09) !important;
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05) !important;
+}
+
+html.light .faq-cta-banner h4 {
+  color: #0f172a !important;
+}
+
+html.light .faq-cta-desc {
+  color: #475569 !important;
+}
+
+html.light .faq-call-btn {
+  background-color: #ffffff !important;
+  border-color: rgba(0, 0, 0, 0.16) !important;
+  color: #0f172a !important;
+}
+
+html.light .faq-call-btn:hover {
+  border-color: #ea580c !important;
+  color: #ea580c !important;
+}
+
+html.light .faq-whatsapp-btn {
+  background-color: #f97316 !important;
+  color: #000000 !important;
+}
+
+/* Quick Value Badges in FAQsPage */
+html.light .faq-value-badges-section {
+  background-color: #f1f5f9 !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+html.light .faq-value-badge-card {
+  background-color: #ffffff !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04) !important;
+}
+
+html.light .faq-value-badge-card span {
+  color: #c2410c !important;
+}
+
+html.light .faq-value-badge-card p {
+  color: #0f172a !important;
+}
+
+/* Quick Navigation Cards in FAQsPage */
+html.light .faq-quick-nav-section {
+  background-color: #f8fafc !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+html.light .faq-quick-nav-card {
+  background-color: #ffffff !important;
+  border-color: rgba(0, 0, 0, 0.09) !important;
+  box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.04) !important;
+}
+
+html.light .faq-quick-nav-card:hover {
+  border-color: #ea580c !important;
+  box-shadow: 0 4px 14px 0 rgba(234, 88, 12, 0.1) !important;
+}
+
+html.light .faq-quick-nav-card h4 {
+  color: #0f172a !important;
+}
+
+html.light .faq-quick-nav-card:hover h4 {
+  color: #ea580c !important;
+}
+
+html.light .faq-quick-nav-card p {
+  color: #475569 !important;
+}
+
+/* ==========================================================================
+   About Section & About Page Light Mode Styling
+   ========================================================================== */
+
+html.light #about {
+  background-color: #f8fafc !important;
+  border-bottom-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+html.light #about .about-rating-badge {
+  background-color: #ffffff !important;
+  border-color: rgba(0, 0, 0, 0.12) !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1) !important;
+}
+
+html.light #about .about-rating-badge .text-white {
+  color: #0f172a !important;
+}
+
+html.light #about .about-rating-badge .text-gray-400 {
+  color: #64748b !important;
+}
+
+html.light #about .about-quote {
+  color: #334155 !important;
+}
+
+html.light #about .about-pillar-card {
+  background-color: #ffffff !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+  box-shadow: 0 2px 6px 0 rgba(0, 0, 0, 0.03) !important;
+}
+
+html.light #about .about-pillar-card:hover {
+  border-color: rgba(234, 88, 12, 0.35) !important;
+}
+
+html.light #about .about-pillar-card h4 {
+  color: #0f172a !important;
+}
+
+html.light #about .about-pillar-card p {
+  color: #475569 !important;
+}
+
+html.light #about .about-amenity-card {
+  background-color: #ffffff !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+  box-shadow: 0 2px 6px 0 rgba(0, 0, 0, 0.03) !important;
+}
+
+html.light #about .about-amenity-card:hover {
+  border-color: #ea580c !important;
+  box-shadow: 0 4px 12px 0 rgba(234, 88, 12, 0.08) !important;
+}
+
+html.light #about .about-amenity-card h4 {
+  color: #0f172a !important;
+}
+
+html.light #about .about-amenity-card:hover h4 {
+  color: #ea580c !important;
+}
+
+html.light #about .about-amenity-card p {
+  color: #475569 !important;
+}
+
+/* AboutPage Additional Section */
+html.light .about-floor-section {
+  background-color: #f8fafc !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+html.light .about-advantage-card {
+  background-color: #ffffff !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+  box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.04) !important;
+}
+
+html.light .about-advantage-card h3 {
+  color: #0f172a !important;
+}
+
+html.light .about-advantage-card p {
+  color: #475569 !important;
+}
+
+html.light .about-cta-banner {
+  background: #ffffff !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+  box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.04) !important;
+}
+
+html.light .about-cta-banner h4 {
+  color: #0f172a !important;
+}
+
+html.light .about-cta-banner p {
+  color: #475569 !important;
+}
+
+html.light .about-cta-banner button:not([class*="bg-orange"]) {
+  background-color: #ffffff !important;
+  border-color: rgba(0, 0, 0, 0.16) !important;
+  color: #0f172a !important;
+}
+
+html.light .about-cta-banner button:not([class*="bg-orange"]):hover {
+  border-color: #ea580c !important;
+  color: #ea580c !important;
+}
+
+/* ==========================================================================
+   Light Mode Text Colors & Readability Enforcement
+   ========================================================================== */
+
+/* Universal light-mode high-contrast heading and title text */
+html.light h1:not(.image-overlay *),
+html.light h2:not(.image-overlay *),
+html.light h3:not(.image-overlay *),
+html.light h4:not(.image-overlay *),
+html.light h5:not(.image-overlay *),
+html.light h6:not(.image-overlay *) {
+  color: #0f172a;
+}
+
+/* White text mapping */
+html.light .text-white:not(.btn-keep-white):not([class*="bg-orange"]):not([class*="bg-amber"]):not([class*="bg-emerald"]):not([class*="bg-blue"]):not([class*="bg-red"]):not(.image-overlay *):not(.media-text) {
+  color: #0f172a !important;
+}
+
+/* Light Mode Secondary & Tertiary Text */
+html.light .text-gray-100:not(.image-overlay *),
+html.light .text-neutral-100:not(.image-overlay *) {
+  color: #1e293b !important;
+}
+
+html.light .text-gray-200:not(.image-overlay *),
+html.light .text-gray-300:not(.image-overlay *),
+html.light .text-neutral-200:not(.image-overlay *),
+html.light .text-neutral-300:not(.image-overlay *) {
+  color: #334155 !important;
+}
+
+html.light .text-gray-400:not(.image-overlay *),
+html.light .text-neutral-400:not(.image-overlay *) {
+  color: #64748b !important;
+}
+
+html.light .text-gray-500:not(.image-overlay *) {
+  color: #64748b !important;
+}
+
+html.light .text-gray-600:not(.image-overlay *) {
+  color: #475569 !important;
+}
+
+/* Hover text protection: prevent links/buttons from hovering into invisible white in light mode */
+html.light .hover\:text-white:hover:not([class*="hover:bg-orange"]):not([class*="hover:bg-black"]):not([class*="hover:bg-blue"]):not([class*="hover:bg-emerald"]):not([class*="hover:bg-red"]):not([class*="hover:bg-white"]) {
+  color: #ea580c !important;
+}
+
+/* Preserve White Text on Dark Image Overlays */
+html.light .image-overlay .text-white,
+html.light .image-overlay .text-gray-200,
+html.light .image-overlay .text-gray-300,
+html.light .media-text {
+  color: #ffffff !important;
+}
+
+html.light .image-overlay .text-gray-400 {
+  color: #cbd5e1 !important;
+}
+
+/* ==========================================================================
+   Borders, Dividers, Inputs, and Buttons
+   ========================================================================== */
+
+html.light .border-white\/5,
+html.light .border-white\/10,
+html.light .border-white\/15,
+html.light .border-white\/20,
+html.light .border-white\/30 {
+  border-color: rgba(0, 0, 0, 0.1) !important;
+}
+
+html.light .divide-white\/5,
+html.light .divide-white\/10,
+html.light .divide-white\/15,
+html.light .divide-white\/20 {
+  border-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+/* Form Inputs, Selects & Textareas in Light Mode */
+html.light input:not([type="checkbox"]):not([type="radio"]),
+html.light select,
+html.light textarea {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: rgba(0, 0, 0, 0.18) !important;
+}
+
+html.light select option {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+html.light input::placeholder,
+html.light textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+/* High-contrast inverted primary button (bg-white text-black -> dark slate button with white text) */
+html.light .bg-white.text-black {
+  background-color: #0f172a !important;
+  color: #ffffff !important;
+}
+
+html.light .bg-white.text-black:hover {
+  background-color: #f97316 !important;
+  color: #ffffff !important;
+}
+
+/* Tables and List Hovers */
+html.light table thead {
+  background-color: #f1f5f9 !important;
+}
+
+html.light tr:hover {
+  background-color: rgba(0, 0, 0, 0.02) !important;
+}
+
+/* Floating WhatsApp & Phone Buttons */
+html.light #floating-whatsapp-icon a {
+  background-color: #ffffff !important;
+  border-color: #10b981 !important;
+  box-shadow: 0 10px 25px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1) !important;
+}
+
+html.light #floating-whatsapp-icon a span.text-white {
+  color: #0f172a !important;
+}
+
+html.light #floating-whatsapp-icon a span.text-emerald-400 {
+  color: #059669 !important;
+}
+
+html.light #floating-phone-icon a {
+  background-color: #ffffff !important;
+  border-color: #f97316 !important;
+  box-shadow: 0 10px 25px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1) !important;
+}
+
+html.light #floating-phone-icon a span.text-white {
+  color: #0f172a !important;
+}
+
+/* Sticky Hours & Status Badges */
+html.light #sticky-hours-badge > div,
+html.light #sticky-center-status > button {
+  background-color: #ffffff !important;
+  border-color: rgba(0, 0, 0, 0.1) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important;
+}
+
+html.light #sticky-hours-badge span.text-white,
+html.light #sticky-center-status span.text-white {
+  color: #0f172a !important;
+}
+
+@media (max-width: 767px) {
+  #sticky-center-status,
+  #sticky-hours-badge {
+    display: none !important;
+  }
+}
+
+/* Footer in Light Mode */
+html.light footer {
+  background-color: #ffffff !important;
+  border-top-color: #e5e7eb !important;
+}
+
+html.light #footer-social-media a,
+html.light footer a[aria-label*="Sky Fit Gym"] {
+  background-color: #f9fafb !important;
+  border-color: #e5e7eb !important;
+  color: #1e293b !important;
+}
+
+html.light #footer-social-media a:hover,
+html.light footer a[aria-label*="Sky Fit Gym"]:hover {
+  border-color: #f97316 !important;
+  color: #ea580c !important;
+}
+
+/* Modal Dialogs (Trial Pass Modal & Fullscreen Map) */
+html.light #trial-modal-container {
+  background-color: #ffffff !important;
+  border-color: rgba(0, 0, 0, 0.12) !important;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25) !important;
+}
+
+html.light #trial-modal-container .bg-black {
+  background-color: #f8fafc !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+/* AI Chatbot Container & Windows */
+html.light #ai-chat-window {
+  background-color: #ffffff !important;
+  border-color: rgba(0, 0, 0, 0.1) !important;
+  box-shadow: 0 20px 35px -5px rgba(0, 0, 0, 0.15) !important;
+}
+
+html.light #ai-chat-window .chat-bubble-assistant {
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+
+html.light #ai-chatbot-panel {
+  background-color: #ffffff !important;
+  border-color: rgba(0, 0, 0, 0.12) !important;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25) !important;
+}
+
+html.light #ai-chatbot-panel .bg-\[\#121212\],
+html.light #ai-chatbot-panel .bg-\[\#0e0e0e\] {
+  background-color: #f8fafc !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+html.light #ai-chatbot-panel .bg-\[\#141414\],
+html.light #ai-chatbot-panel .bg-\[\#151515\] {
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+html.light #ai-chatbot-trigger button {
+  background-color: #ffffff !important;
+  border-color: #f97316 !important;
+  box-shadow: 0 10px 25px -3px rgba(0, 0, 0, 0.15) !important;
+}
+
+html.light #ai-chatbot-trigger button span.text-white {
+  color: #0f172a !important;
+}
+
+/* Home Page Box Shadows: Explore Our Facility & Featured Workouts */
+.explore-facility-section {
+  box-shadow: 0 10px 30px -8px rgba(220, 38, 38, 0.25), 0 -4px 20px -10px rgba(220, 38, 38, 0.15);
+}
+
+.explore-facility-card {
+  box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.65), 0 0 14px -4px rgba(220, 38, 38, 0.28);
+}
+
+.explore-facility-card:hover {
+  box-shadow: 0 14px 32px -6px rgba(0, 0, 0, 0.75), 0 0 20px -2px rgba(220, 38, 38, 0.45);
+}
+
+.featured-workouts-section {
+  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.7);
+}
+
+.featured-workouts-card {
+  box-shadow: 0 10px 28px -6px rgba(0, 0, 0, 0.7), 0 0 12px -4px rgba(249, 115, 22, 0.2);
+}
+
+.featured-workouts-card:hover {
+  box-shadow: 0 16px 36px -6px rgba(0, 0, 0, 0.8), 0 0 20px -2px rgba(249, 115, 22, 0.35);
+}
+
+html.light .explore-facility-section {
+  box-shadow: 0 10px 28px -8px rgba(220, 38, 38, 0.18), 0 -4px 18px -10px rgba(220, 38, 38, 0.12) !important;
+}
+
+html.light .explore-facility-card {
+  box-shadow: 0 8px 22px -6px rgba(15, 23, 42, 0.14), 0 2px 8px -2px rgba(220, 38, 38, 0.12) !important;
+}
+
+html.light .explore-facility-card:hover {
+  box-shadow: 0 14px 30px -6px rgba(15, 23, 42, 0.2), 0 4px 12px -2px rgba(220, 38, 38, 0.2) !important;
+}
+
+html.light .featured-workouts-section {
+  background-color: #ffffff !important;
+  box-shadow: 0 10px 28px -8px rgba(15, 23, 42, 0.12) !important;
+}
+
+html.light .featured-workouts-card {
+  background-color: #fafaf9 !important;
+  box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.14), 0 2px 8px -2px rgba(15, 23, 42, 0.08) !important;
+}
+
+html.light .featured-workouts-card:hover {
+  box-shadow: 0 16px 32px -6px rgba(15, 23, 42, 0.2), 0 4px 14px -2px rgba(249, 115, 22, 0.18) !important;
+}
+
+html.light .real-voices-section {
+  background-color: #ffffff !important;
+}
+
+html.light .real-voices-card {
+  background-color: #f9f9f7 !important;
+}
+
